@@ -102,10 +102,6 @@ export interface MailAnalysis {
   /** Why the mail is important or urgent; null when urgency is none. */
   urgencyReason: string | null
   dates: MailDate[]
-  /** YYYY-MM-DD after which the mail is no longer relevant, or null. */
-  expiresOn: string | null
-  /** No lasting value once read (promotions, newsletters, notifications, codes). */
-  disposable: boolean
   /** Set when the mail is about an order or a parcel. */
   parcel: Parcel | null
 }

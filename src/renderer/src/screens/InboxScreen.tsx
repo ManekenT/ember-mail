@@ -1,17 +1,9 @@
-import {
-  Archive,
-  CalendarDays,
-  Inbox,
-  LoaderCircle,
-  Package,
-  Search,
-  Sparkles,
-  X
-} from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Archive, CalendarDays, Inbox, LoaderCircle, Package, Search, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 
 import { Avatar } from '@renderer/components/Avatar'
 import { EmberLogo } from '@renderer/components/EmberLogo'
+import { InboxFlame } from '@renderer/components/InboxFlame'
 import { UrgencyBadge } from '@renderer/components/UrgencyBadge'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
@@ -34,8 +26,6 @@ interface InboxScreenProps {
   /** Archives an inbox mail, or moves an archived mail back to the inbox. */
   onToggleArchive: (mail: MailSummary) => void
   onAddAccount: () => void
-  /** Shown in the inbox when Claude is set up. */
-  onCleanInbox?: () => Promise<void>
 }
 
 /** The mail list, for the inboxes and for the archive. */
@@ -49,8 +39,7 @@ export function InboxScreen({
   focusKey,
   onOpen,
   onToggleArchive,
-  onAddAccount,
-  onCleanInbox
+  onAddAccount
 }: InboxScreenProps): React.JSX.Element {
   const inArchive = folder === 'archive'
   const group = inArchive ? monthGroup : dayGroup
@@ -58,7 +47,6 @@ export function InboxScreen({
   const unread = mails.filter((m) => m.unread).length
   const focusRef = useRef<HTMLDivElement>(null)
   const today = localDay()
-  const [cleaning, setCleaning] = useState(false)
 
   useEffect(() => {
     focusRef.current?.scrollIntoView({ block: 'nearest' })
@@ -75,7 +63,8 @@ export function InboxScreen({
       {/* One scroller: the frosted header sticks on top and rows scroll beneath it. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-auto">
         <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline/[.07] bg-glass/55 px-8 py-3 backdrop-blur-2xl backdrop-saturate-150">
-          <div className="flex min-w-0 items-baseline gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {!inArchive && accounts.length > 0 && <InboxFlame count={mails.length} />}
             <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
             <p className="shrink-0 text-[13px] text-muted-foreground">
               {inArchive
@@ -111,25 +100,6 @@ export function InboxScreen({
                 </button>
               )}
             </div>
-          )}
-          {!inArchive && onCleanInbox && mails.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="ml-auto"
-              disabled={cleaning}
-              onClick={() => {
-                setCleaning(true)
-                void onCleanInbox().finally(() => setCleaning(false))
-              }}
-            >
-              {cleaning ? (
-                <LoaderCircle className="animate-spin" />
-              ) : (
-                <Sparkles className="text-primary" />
-              )}
-              Clean inbox
-            </Button>
           )}
         </header>
 
@@ -171,7 +141,7 @@ export function InboxScreen({
               return (
                 <div key={mail.key}>
                   {showDay && (
-                    <div className="px-4 pt-5 pb-2 text-[11px] font-medium tracking-[.08em] text-muted-foreground/80 uppercase">
+                    <div className="px-4 pt-5 pb-1 text-[11px] font-medium tracking-[.08em] text-muted-foreground/80 uppercase">
                       {group(mail.date)}
                     </div>
                   )}
@@ -183,9 +153,8 @@ export function InboxScreen({
                     onClick={() => onOpen(mail)}
                     onKeyDown={(e) => e.key === 'Enter' && onOpen(mail)}
                     className={cn(
-                      'group relative flex cursor-pointer items-start gap-4 rounded-2xl px-4 py-4 transition-colors outline-none hover:bg-hairline/[.05] focus-visible:ring-2 focus-visible:ring-ring',
-                      focused &&
-                        'bg-hairline/[.07] shadow-[inset_0_1px_0_color-mix(in_oklab,var(--hairline)_6%,transparent)]'
+                      'group relative mt-2 flex cursor-pointer items-start gap-4 rounded-2xl border border-hairline/[.06] bg-hairline/[.035] px-4 py-4 shadow-[inset_0_1px_0_color-mix(in_oklab,var(--hairline)_4%,transparent)] transition-colors outline-none hover:border-hairline/10 hover:bg-hairline/[.06] focus-visible:ring-2 focus-visible:ring-ring',
+                      focused && 'border-primary/30 bg-hairline/[.075] hover:border-primary/30'
                     )}
                   >
                     <Avatar

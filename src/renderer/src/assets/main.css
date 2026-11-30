@@ -52,28 +52,28 @@
 
 /* Tokens from the approved draft 3 design (zinc-dark base, ember accent, frosted glass). */
 .dark {
-  --background: hsl(240 8% 5%);
+  --background: hsl(240 7% 9%);
   --foreground: hsl(0 0% 98%);
-  --card: hsl(240 7% 9%);
+  --card: hsl(240 6% 13%);
   --card-foreground: hsl(0 0% 98%);
-  --popover: hsl(240 8% 12%);
+  --popover: hsl(240 6% 15%);
   --popover-foreground: hsl(0 0% 98%);
   --primary: hsl(22 92% 58%);
   --primary-foreground: hsl(20 40% 7%);
-  --secondary: hsl(240 5% 15%);
+  --secondary: hsl(240 5% 19%);
   --secondary-foreground: hsl(0 0% 98%);
-  --muted: hsl(240 5% 15%);
-  --muted-foreground: hsl(240 5% 66%);
-  --accent: hsl(240 5% 15%);
+  --muted: hsl(240 5% 19%);
+  --muted-foreground: hsl(240 5% 70%);
+  --accent: hsl(240 5% 19%);
   --accent-foreground: hsl(0 0% 98%);
   --destructive: hsl(0 63% 50%);
-  --border: hsl(240 5% 17%);
-  --input: hsl(240 5% 20%);
+  --border: hsl(240 5% 22%);
+  --input: hsl(240 5% 25%);
   --ring: hsl(22 92% 58%);
   --ember: hsl(22 95% 65%);
-  --sidebar: hsl(240 8% 5%);
+  --sidebar: hsl(240 7% 9%);
   --sidebar-foreground: hsl(0 0% 98%);
-  --sidebar-border: hsl(240 5% 17%);
+  --sidebar-border: hsl(240 5% 22%);
   --account-1: hsl(212 95% 62%);
   --account-2: hsl(328 85% 64%);
   --account-3: hsl(46 95% 56%);
@@ -83,7 +83,7 @@
   --account-7: hsl(0 85% 64%);
   --account-8: hsl(85 70% 55%);
   --live: hsl(142 60% 52%);
-  --glass: hsl(240 8% 12%);
+  --glass: hsl(240 6% 16%);
   --hairline: hsl(0 0% 100%);
   --glow-1: hsl(22 95% 55%);
   --glow-2: hsl(200 70% 45%);
@@ -207,5 +207,24 @@
   }
   ::-webkit-scrollbar-button {
     display: none;
+  }
+}
+
+/* A full inbox: the header flame flickers. */
+@utility flicker {
+  animation: flicker 1.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.06, 1.1) rotate(-2deg);
+  }
+  60% {
+    transform: scale(0.97, 1.03) rotate(1.5deg);
   }
 }
