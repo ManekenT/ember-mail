@@ -173,13 +173,13 @@ export function InboxScreen({
                         />
                         <span
                           className={cn(
-                            'w-44 shrink-0 truncate',
+                            'max-w-[40%] shrink-0 truncate',
                             mail.unread ? 'font-semibold' : 'font-medium text-foreground/75'
                           )}
                         >
                           {mail.fromName}
                         </span>
-                        <UrgencyBadge analysis={mail.analysis} />
+                        <span className="h-3.5 w-px shrink-0 bg-hairline/20" />
                         <span
                           className={cn(
                             'min-w-0 truncate',
@@ -188,8 +188,11 @@ export function InboxScreen({
                         >
                           {mail.subject}
                         </span>
-                        <span className="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums group-hover:invisible">
-                          {shortTime(mail.date)}
+                        <span className="ml-auto flex shrink-0 items-center gap-3 pl-2 group-hover:invisible">
+                          <UrgencyBadge analysis={mail.analysis} />
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {shortTime(mail.date)}
+                          </span>
                         </span>
                       </div>
                       <div className="flex min-w-0 items-center gap-2 pl-4 text-sm leading-relaxed text-muted-foreground">
