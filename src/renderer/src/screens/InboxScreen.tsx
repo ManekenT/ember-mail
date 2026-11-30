@@ -153,7 +153,7 @@ export function InboxScreen({
                     onClick={() => onOpen(mail)}
                     onKeyDown={(e) => e.key === 'Enter' && onOpen(mail)}
                     className={cn(
-                      'group relative mt-2 flex cursor-pointer items-start gap-4 rounded-2xl border border-hairline/[.06] bg-hairline/[.035] px-4 py-4 shadow-[inset_0_1px_0_color-mix(in_oklab,var(--hairline)_4%,transparent)] transition-colors outline-none hover:border-hairline/10 hover:bg-hairline/[.06] focus-visible:ring-2 focus-visible:ring-ring',
+                      'group relative mt-2 flex cursor-pointer items-center gap-4 rounded-2xl border border-hairline/[.06] bg-hairline/[.035] px-4 py-3 shadow-[inset_0_1px_0_color-mix(in_oklab,var(--hairline)_4%,transparent)] transition-colors outline-none hover:border-hairline/10 hover:bg-hairline/[.06] focus-visible:ring-2 focus-visible:ring-ring',
                       focused && 'border-primary/30 bg-hairline/[.075] hover:border-primary/30'
                     )}
                   >
@@ -163,61 +163,56 @@ export function InboxScreen({
                       colorIndex={account?.colorIndex}
                       accountName={account?.name}
                     />
-                    <div className="grid min-w-0 flex-1 gap-1">
-                      <div className="flex items-center gap-2">
+                    <div className="grid min-w-0 flex-1 gap-0.5">
+                      <div className="flex min-w-0 items-center gap-2 text-[15px]">
                         <span
                           className={cn(
-                            'truncate text-[15px]',
+                            'inline-block size-2 shrink-0 rounded-full',
+                            mail.unread && 'bg-primary shadow-[0_0_8px_var(--primary)]'
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            'w-44 shrink-0 truncate',
                             mail.unread ? 'font-semibold' : 'font-medium text-foreground/75'
                           )}
                         >
                           {mail.fromName}
                         </span>
-                        <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums group-hover:invisible">
-                          {shortTime(mail.date)}
-                        </span>
-                      </div>
-                      <div className="flex min-w-0 items-center gap-2">
-                        {mail.unread && (
-                          <span className="inline-block size-2 shrink-0 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
-                        )}
                         <UrgencyBadge analysis={mail.analysis} />
                         <span
                           className={cn(
-                            'truncate text-[15px]',
+                            'min-w-0 truncate',
                             mail.unread ? 'font-semibold' : 'text-foreground/90'
                           )}
                         >
                           {mail.subject}
                         </span>
+                        <span className="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums group-hover:invisible">
+                          {shortTime(mail.date)}
+                        </span>
                       </div>
-                      {mail.analysis ? (
-                        <div className="flex min-w-0 items-center gap-2 text-sm leading-relaxed text-muted-foreground">
-                          <span className="truncate">{mail.analysis.summary}</span>
-                          {nextDate && (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-hairline/10 bg-hairline/[.04] px-2 py-px text-xs">
-                              <CalendarDays className="size-3" />
-                              {mailDateLabel(nextDate.date, nextDate.time)}
-                            </span>
-                          )}
-                          {mail.analysis.parcel && (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-hairline/10 bg-hairline/[.04] px-2 py-px text-xs">
-                              <Package className="size-3" />
-                              {mail.analysis.parcel.expected &&
-                              mail.analysis.parcel.status !== 'delivered' &&
-                              mail.analysis.parcel.status !== 'out_for_delivery'
-                                ? mailDateLabel(mail.analysis.parcel.expected, null)
-                                : PARCEL_LABEL[mail.analysis.parcel.status]}
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                          {mail.preview}
-                        </div>
-                      )}
+                      <div className="flex min-w-0 items-center gap-2 pl-4 text-sm leading-relaxed text-muted-foreground">
+                        <span className="truncate">{mail.analysis?.summary ?? mail.preview}</span>
+                        {nextDate && (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-hairline/10 bg-hairline/[.04] px-2 py-px text-xs">
+                            <CalendarDays className="size-3" />
+                            {mailDateLabel(nextDate.date, nextDate.time)}
+                          </span>
+                        )}
+                        {mail.analysis?.parcel && (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-hairline/10 bg-hairline/[.04] px-2 py-px text-xs">
+                            <Package className="size-3" />
+                            {mail.analysis.parcel.expected &&
+                            mail.analysis.parcel.status !== 'delivered' &&
+                            mail.analysis.parcel.status !== 'out_for_delivery'
+                              ? mailDateLabel(mail.analysis.parcel.expected, null)
+                              : PARCEL_LABEL[mail.analysis.parcel.status]}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <div className="absolute top-3 right-3 hidden gap-1 group-hover:flex">
+                    <div className="absolute top-1/2 right-3 hidden -translate-y-1/2 gap-1 group-hover:flex">
                       <Button
                         variant="outline"
                         size={inArchive ? 'sm' : 'icon'}
