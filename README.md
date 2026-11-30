@@ -53,22 +53,17 @@ npm run build:win  # build the Windows installer into dist/
   encrypted by Windows.
 - Every inbox mail is analysed once by Claude Haiku 5.5: a one-line summary (shown in the
   list instead of the preview), a category, an urgency (Urgent and Important get a badge),
-  dates (events, deadlines, expiry) and when the mail stops being relevant. Results are
+  dates (events, deadlines, expiry). Results are
   kept in `analysis.json` in the app's data folder, keyed by Message-ID, so they survive
   restarts and archiving.
 - An open mail shows the analysis with its dates; **Add to Todoist** creates a task with
   the date as due date.
-- **Clean inbox** (inbox header) lists what can go, to review before anything happens:
-  mails with upcoming dates (added to Todoist, then archived), and mails to archive:
-  spam, promotions, newsletters and expired mail (even unread), and read notifications
-  and other mail with no lasting value. Urgent and important mail is never suggested.
-  Undo moves everything back.
 - **Deliveries** (sidebar): the analysis also spots orders and parcels (status, carrier,
   tracking number, expected day). Mails about the same parcel are merged into one card with
   its progress, a **Track** button (the carrier's own page for DHL, DPD, Hermes, GLS, UPS and
   FedEx, else the link from the mail) and the newest mail. Delivered parcels stay for 3 days.
-- **Inbox weather**: the flame in the title bar glows warm when important mail waits and
-  red-hot when something is urgent.
+- **Inbox weather** (not Claude): the flame next to the inbox title is grey ash when the
+  inbox is empty and burns brighter the more mail is in it, flickering from about 25 mails.
 - **Draft reply**: the reply screen offers a few one-tap ideas (Haiku 5.5), or type what
   the reply should say. Claude Opus 5.5 writes it into the body in the mail's language,
   with placeholders for facts it doesn't know. Nothing is sent without you.

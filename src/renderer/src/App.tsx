@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { AddAccountDialog } from '@renderer/components/AddAccountDialog'
-import { CleanInboxDialog, type CleanupResult } from '@renderer/components/CleanInboxDialog'
 import { SettingsDialog } from '@renderer/components/SettingsDialog'
-import { suggestCleanup, type CleanupSuggestion } from '@renderer/lib/cleanup'
 import { Sidebar } from '@renderer/components/Sidebar'
 import { TitleBar } from '@renderer/components/TitleBar'
 import { Toast, type ToastMessage } from '@renderer/components/Toast'
@@ -52,8 +50,6 @@ function App(): React.JSX.Element {
   /** Open when writing: a new mail, or a reply to `replyTo`. */
   const [compose, setCompose] = useState<{ replyTo: MailSummary | null } | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  /** Suggestions are taken once when the dialog opens, so the list holds still. */
-  const [cleanup, setCleanup] = useState<CleanupSuggestion[] | null>(null)
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const search = useSearch()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -178,44 +174,6 @@ function App(): React.JSX.Element {
     [archive, moveToInbox]
   )
 
-  /** Checks Todoist for dates that are already there first, so they aren't added twice. */
-  const openCleanup = useCallback(async () => {
-    let mails = visible
-    if (mailbox.ai?.hasTodoistToken) {
-      const keys = visible.flatMap((m) => (m.analysis ? [m.analysis.key] : []))
-      try {
-        const updated = await window.api.checkTodoist(keys)
-        mails = visible.map((m) =>
-          m.analysis && updated[m.analysis.key] ? { ...m, analysis: updated[m.analysis.key] } : m
-        )
-      } catch (e) {
-        showToast(cleanError(e as Error))
-        return
-      }
-    }
-    setCleanup(suggestCleanup(mails))
-  }, [visible, mailbox.ai, showToast])
-
-  const cleanupDone = useCallback(
-    ({ archived, tasks, failed }: CleanupResult) => {
-      const parts = [`Archived ${archived.length} ${archived.length === 1 ? 'mail' : 'mails'}`]
-      if (tasks > 0) parts.push(`added ${tasks} to Todoist`)
-      if (failed > 0) parts.push(`${failed} failed`)
-      const undoable = archived.filter((a) => a.archivedUid !== null)
-      const undo =
-        undoable.length === 0
-          ? undefined
-          : () => {
-              Promise.all(undoable.map((a) => window.api.moveToInbox(a.accountId, a.archivedUid!)))
-                .then(() => showToast('Moved back to the inbox'))
-                .catch((e: Error) => showToast(cleanError(e)))
-            }
-      showToast(parts.join(', '), undo)
-      if (failed > 0) void refresh()
-    },
-    [showToast, refresh]
-  )
-
   const removeAccount = useCallback(
     async (account: AccountInfo) => {
       if (!window.confirm(`Remove ${account.name} from Ember Mail? Your mail stays on the server.`))
@@ -290,14 +248,14 @@ function App(): React.JSX.Element {
       const inField = (event.target as HTMLElement).closest('input, textarea, select')
       const ctrlK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
       if (ctrlK || (event.key === '/' && !inField && !event.ctrlKey && !event.altKey)) {
-        if (addOpen || settingsOpen || cleanup) return
+        if (addOpen || settingsOpen) return
         event.preventDefault()
         openSearch()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [addOpen, settingsOpen, cleanup, openSearch])
+  }, [addOpen, settingsOpen, openSearch])
 
   // Notification click → open that mail.
   useEffect(
@@ -323,7 +281,6 @@ function App(): React.JSX.Element {
       if (
         addOpen ||
         settingsOpen ||
-        cleanup ||
         compose ||
         target.closest('input, textarea, select, [role="dialog"]')
       )
@@ -378,7 +335,6 @@ function App(): React.JSX.Element {
   }, [
     addOpen,
     settingsOpen,
-    cleanup,
     compose,
     accounts.length,
     openKey,
@@ -397,7 +353,7 @@ function App(): React.JSX.Element {
 
   return (
     <div className="ambient flex h-full flex-col">
-      <TitleBar onSearch={accounts.length > 0 ? openSearch : undefined} inbox={inbox} />
+      <TitleBar onSearch={accounts.length > 0 ? openSearch : undefined} />
       <div className="flex min-h-0 flex-1 gap-2 px-2 pb-2">
         <Sidebar
           accounts={accounts}
@@ -522,7 +478,6 @@ function App(): React.JSX.Element {
             onOpen={open}
             onToggleArchive={toggleArchive}
             onAddAccount={() => setAddOpen(true)}
-            onCleanInbox={mailbox.ai?.hasClaudeKey ? openCleanup : undefined}
           />
         )}
       </div>
@@ -535,19 +490,6 @@ function App(): React.JSX.Element {
         }}
         account={editAccount}
         onSaved={() => void refresh()}
-      />
-      <CleanInboxDialog
-        open={cleanup !== null}
-        onOpenChange={(next) => !next && setCleanup(null)}
-        suggestions={cleanup ?? []}
-        accounts={accounts}
-        hasTodoist={mailbox.ai?.hasTodoistToken ?? false}
-        onOpenSettings={() => {
-          setCleanup(null)
-          setSettingsOpen(true)
-        }}
-        onArchiving={hide}
-        onDone={cleanupDone}
       />
       <SettingsDialog
         open={settingsOpen}
